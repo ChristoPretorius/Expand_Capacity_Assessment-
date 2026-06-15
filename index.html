@@ -358,15 +358,19 @@ let cur=null,qIdx=0,ans=[],leadData={},curGaps=[],curScore=0,curProfile="";
 let timerStart=null,timerInterval=null;
 function startTimer(){
   timerStart=Date.now();
-  timerInterval=setInterval(()=>{
-    const el=document.getElementById('timer-display');
-    if(!el)return;
-    const s=Math.floor((Date.now()-timerStart)/1000);
-    const m=Math.floor(s/60);
-    el.textContent='⏱ '+m+':'+(s%60).toString().padStart(2,'0');
-  },1000);
+  const el=document.getElementById('timer-display');
+  if(el){el.style.display='block';el.textContent='⏱ 0:00';}
+  if(timerInterval)clearInterval(timerInterval);
+  timerInterval=setInterval(syncTimerDisplay,1000);
 }
 function stopTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;}}
+function syncTimerDisplay(){
+  if(!timerStart)return;
+  const el=document.getElementById('timer-display');
+  if(!el)return;
+  const s=Math.floor((Date.now()-timerStart)/1000);
+  el.textContent='⏱ '+Math.floor(s/60)+':'+(s%60).toString().padStart(2,'0');
+}
 
 // ── LOCALSTORAGE PROGRESS SAVE ────────────────────────────────────────────
 function saveProgress(){
@@ -440,7 +444,7 @@ function render(){
     <h2 class="a-title">${leadData.fname ? leadData.fname+'\u2019s Assessment' : d.program}</h2>
     <p style="font-size:13px;color:var(--muted);font-family:'Poppins',sans-serif;font-style:italic;line-height:1.7;margin-bottom:1.25rem;padding:.85rem 1rem;background:var(--soft);border-radius:var(--radius-sm);border-left:3px solid ${c.h}">${d.intro}</p>
     <div class="pbar-bg"><div class="pbar-fill" style="width:${pct}%;background:${c.h}"></div></div>
-    <div class="pbar-meta"><span>Question ${qIdx+1} of ${tot}</span><span style="display:flex;align-items:center;gap:12px"><span id="timer-display" style="font-size:12px;color:#4a6080;font-variant-numeric:tabular-nums">⏱ 0:00</span><span>${pct}% complete</span></span></div>
+    <div class="pbar-meta"><span>Question ${qIdx+1} of ${tot}</span><span>${pct}% complete</span></div>
     ${secHdr}
     <div class="q-block">
       <div class="q-head">
@@ -459,6 +463,7 @@ function render(){
       <button class="nav-btn" onclick="prev()" ${qIdx===0?'disabled':''}>← Previous</button>
       <button class="nav-btn primary" onclick="nxt()" style="background:${c.h}" ${ans[qIdx]===null?'disabled':''}>${qIdx===tot-1?'See my results →':'Next →'}</button>
     </div>`;
+  syncTimerDisplay();
 }
 function pick(i){ans[qIdx]=i;render()}
 function prev(){if(qIdx>0){qIdx--;render();saveProgress();document.getElementById('assessment').scrollIntoView({behavior:'smooth',block:'start'})}}
@@ -565,8 +570,8 @@ function showResults(){stopTimer();clearProgress();
     <p class="section-desc">People who complete the ${d.program} consistently report three shifts: the specific gaps your assessment named are closed with structure and accountability, not just awareness; their leadership becomes more consistent, more confident, and more sustainable; and the transformation is measurable, not just felt.</p>
     <div class="cta-box" style="background:${c.hd}">
       <h3 class="cta-title">Your next level is built from here</h3>
-      <p class="cta-text">A Discovery Conversation is where we take your exact results and map your path forward together. Your gaps are already named. The next step is building the plan to close them.</p>
-      <button class="cta-btn" onclick="bookCall()" style="background:${c.h}">Book My Discovery Call &#8594;</button>
+      <p class="cta-text">A Clarity Conversation is where we take your exact results and map your path forward together. Your gaps are already named. The next step is building the plan to close them.</p>
+      <button class="cta-btn" onclick="bookCall()" style="background:${c.h}">Book My Clarity Call &#8594;</button>
       <div id="email-status"></div>
     </div>
     <div class="rst-link"><button onclick="goHome()">← Take a different assessment</button></div>`;
@@ -758,14 +763,14 @@ async function sendEmails(d,oPct,pResults,priorityGaps,profile,ans,scored){
     // CTA
     '<tr><td style="background:#132540;padding:28px 32px;text-align:center">'+
     '<p style="color:#ffffff;font-size:18px;font-weight:700;margin:0 0 8px">Your next level is built from here</p>'+
-    '<p style="color:rgba(255,255,255,.65);font-size:13px;line-height:1.75;margin:0 0 20px">A Discovery Conversation is where we take your exact results and map your path forward together. Your gaps are already named. The next step is building the plan to close them.</p>'+
-    '<a href="'+'https://tidycal.com/expandwithchristopretoroius/discovery-call-gap-assessment'+'" style="display:inline-block;background:#d1ad0e;color:#132540;text-decoration:none;font-weight:700;font-size:14px;padding:13px 32px;border-radius:8px">Book My Discovery Call &#8594;</a>'+
+    '<p style="color:rgba(255,255,255,.65);font-size:13px;line-height:1.75;margin:0 0 20px">A Clarity Conversation is where we take your exact results and map your path forward together. Your gaps are already named. The next step is building the plan to close them.</p>'+
+    '<a href="'+'https://tidycal.com/expandwithchristopretoroius/discovery-call-gap-assessment'+'" style="display:inline-block;background:#d1ad0e;color:#132540;text-decoration:none;font-weight:700;font-size:14px;padding:13px 32px;border-radius:8px">Book My Clarity Call &#8594;</a>'+
     '</td></tr>'+
 
     // Sign-off
     '<tr><td style="padding:24px 32px;border-bottom:1px solid #eef2f8;background:#f8f9fc">'+
     '<p style="font-size:13px;color:#4a6080;line-height:1.8;margin:0 0 8px">Thank you for completing this assessment. I will do my best to ensure it was the best 7 minutes you spent.</p>'+
-    '<p style="font-size:13px;color:#4a6080;line-height:1.8;margin:0 0 8px">If you haven\'t booked your Complimentary Discovery Call yet, kindly book it above, I\'m waiting for the call.</p>'+
+    '<p style="font-size:13px;color:#4a6080;line-height:1.8;margin:0 0 8px">If you haven\'t booked your Complimentary Clarity Call yet, kindly book it above, I\'m waiting for the call.</p>'+
     '<p style="font-size:13px;color:#4a6080;line-height:1.8;margin:0 0 16px">If this isn\'t for you, I wish you all the best and appreciate your participation.</p>'+
     '<p style="font-weight:700;color:#132540;font-size:14px;margin:0">Christo Pretorius</p>'+
     '<a href="https://christopretorius.com/" style="font-size:12px;color:#d1ad0e;text-decoration:none">www.christopretorius.com</a>'+
@@ -829,7 +834,7 @@ async function sendEmails(d,oPct,pResults,priorityGaps,profile,ans,scored){
     '<tr><td style="padding:0 24px 24px">'+
     '<table width="100%" cellpadding="0" cellspacing="0" style="background:#132540;border-radius:10px"><tr><td style="padding:24px;text-align:center">'+
     '<p style="font-size:18px;font-weight:700;color:#fff;margin:0 0 8px">Your next level is built from here</p>'+
-    '<p style="font-size:13px;color:rgba(255,255,255,.65);line-height:1.75;margin:0 0 16px">A Discovery Conversation is where we take your exact results and map your path forward together. Your gaps are already named. The next step is building the plan to close them.</p>'+
+    '<p style="font-size:13px;color:rgba(255,255,255,.65);line-height:1.75;margin:0 0 16px">A Clarity Conversation is where we take your exact results and map your path forward together. Your gaps are already named. The next step is building the plan to close them.</p>'+
     '<table width="100%" cellpadding="0" cellspacing="0"><tr>'+
     '<td style="padding-right:6px"><a href="mailto:'+leadData.email+'?subject=Your EXPAND Results" style="display:block;background:#d1ad0e;color:#132540;text-decoration:none;font-weight:700;font-size:13px;padding:11px 20px;border-radius:8px;text-align:center">Reply to '+leadData.fname+'</a></td>'+
     '<td><a href="tel:'+leadData.cell+'" style="display:block;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-size:13px;padding:11px 20px;border-radius:8px;text-align:center;border:1px solid rgba(255,255,255,.2)">Call '+leadData.fname+'</a></td>'+
@@ -898,6 +903,8 @@ function copyLink(){
 function bookCall(){
   window.open('https://tidycal.com/expandwithchristopretoroius/discovery-call-gap-assessment','_blank');
 }
+
+document.addEventListener("DOMContentLoaded",function(){checkSavedProgress();});
 </script>
 </body>
 </html>
